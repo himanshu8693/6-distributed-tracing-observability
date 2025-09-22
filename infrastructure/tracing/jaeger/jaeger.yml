@@ -1,0 +1,113 @@
+# Jaeger Configuration for Distributed Tracing
+# All-in-one deployment configuration
+
+# Collector configuration
+collector:
+  zipkin:
+    host-port: ":9411"
+  
+  # gRPC and HTTP endpoints
+  grpc-server:
+    host-port: ":14250"
+  http-server:
+    host-port: ":14268"
+
+# Query service configuration  
+query:
+  host-port: ":16686"
+  # Static files serving
+  static-files: /go/jaeger-ui/
+  
+  # UI Configuration
+  ui-config: |
+    {
+      "tracking": {
+        "gaID": "UA-000000-2"
+      },
+      "menu": [
+        {
+          "label": "About Jaeger",
+          "url": "https://www.jaegertracing.io/"
+        }
+      ]
+    }
+
+# Agent configuration
+agent:
+  # Jaeger agent endpoints
+  processor:
+    jaeger-compact:
+      server-host-port: ":6831"
+    jaeger-binary:
+      server-host-port: ":6832"
+  
+  # HTTP endpoint for health checks
+  http-server:
+    host-port: ":5778"
+
+# Storage configuration
+storage:
+  type: "elasticsearch"
+  
+  # Elasticsearch storage options
+  es:
+    server-urls: "http://elasticsearch:9200"
+    index-prefix: "jaeger"
+    username: ""
+    password: ""
+    sniffer: false
+    max-span-age: "72h"
+    num-shards: 5
+    num-replicas: 1
+    timeout: 30s
+    version: 7
+    
+    # Index settings
+    create-index-templates: true
+    
+    # Bulk processor settings
+    bulk:
+      size: 5000000
+      workers: 1
+      flush-interval: 200ms
+
+# Sampling configuration
+sampling:
+  # Default sampling strategies
+  strategies: |
+    {
+      "default_strategy": {
+        "type": "probabilistic",
+        "param": 1.0
+      },
+      "per_service_strategies": [
+        {
+          "service": "api-service",
+          "type": "probabilistic",
+          "param": 1.0
+        },
+        {
+          "service": "frontend-service", 
+          "type": "probabilistic",
+          "param": 1.0
+        }
+      ]
+    }
+
+# Metrics configuration
+metrics:
+  backend: "prometheus"
+  http-route: "/metrics"
+
+# Logging configuration
+log:
+  level: "info"
+
+# Health check configuration
+health-check:
+  http-port: 14269
+
+# Admin configuration
+admin:
+  http:
+    host-port: ":14269"

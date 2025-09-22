@@ -1,0 +1,57 @@
+# Kibana configuration for log visualization
+server.host: "0.0.0.0"
+server.port: 5601
+server.name: "distributed-tracing-kibana"
+
+# Elasticsearch connection
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+elasticsearch.requestTimeout: 30000
+elasticsearch.shardTimeout: 30000
+
+# Index patterns
+kibana.index: ".kibana"
+kibana.defaultAppId: "discover"
+
+# Logging
+logging.verbose: false
+logging.quiet: false
+logging.dest: stdout
+
+# Monitoring
+monitoring.enabled: true
+monitoring.kibana.collection.enabled: true
+
+# Security (disabled for development)
+xpack.security.enabled: false
+xpack.monitoring.enabled: true
+
+# Maps
+map.includeElasticMapsService: true
+
+# Default index pattern
+kibana.defaultIndex: "logs-*"
+
+# Advanced settings
+elasticsearch.pingTimeout: 1500
+elasticsearch.requestTimeout: 30000
+elasticsearch.startupTimeout: 5000
+
+# Memory settings
+node.options: "--max-old-space-size=1024"
+
+# Time zone
+dateFormat:tz: "UTC"
+
+# Save objects limit
+savedObjects.maxImportPayloadBytes: 26214400
+
+# Development settings
+csp.strict: false
+csp.warnLegacyBrowsers: false
+
+# Custom branding
+server.customResponseHeaders: {"X-Frame-Options": "SAMEORIGIN"}
+
+# Session timeout
+xpack.security.session.idleTimeout: "1h"
+xpack.security.session.lifespan: "24h"

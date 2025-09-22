@@ -1,0 +1,136 @@
+groups:
+  - name: application_alerts
+    rules:
+      # API Service Health
+      - alert: APIServiceDown
+        expr: up{job="api-service"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: api-service
+        annotations:
+          summary: "API Service is down"
+          description: "API Service has been down for more than 30 seconds"
+          runbook_url: "https://github.com/company/runbooks/api-service-down"
+
+      # Frontend Service Health
+      - alert: FrontendServiceDown
+        expr: up{job="frontend-service"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: frontend-service
+        annotations:
+          summary: "Frontend Service is down"
+          description: "Frontend Service has been down for more than 30 seconds"
+
+      # High Response Time
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(flask_request_duration_seconds_bucket[5m])) > 2
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time detected"
+          description: "95th percentile response time is above 2 seconds for {{ $labels.job }}"
+
+      # High Error Rate
+      - alert: HighErrorRate
+        expr: rate(flask_request_exceptions_total[5m]) > 0.1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is above 10% for {{ $labels.job }}"
+
+      # Redis Connection Issues
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: redis
+        annotations:
+          summary: "Redis is down"
+          description: "Redis server is not responding"
+
+  - name: infrastructure_alerts
+    rules:
+      # High CPU Usage
+      - alert: HighCPUUsage
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is above 80% on {{ $labels.instance }}"
+
+      # High Memory Usage
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is above 85% on {{ $labels.instance }}"
+
+      # Disk Space Low
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_size_bytes - node_filesystem_free_bytes) / node_filesystem_size_bytes * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low disk space"
+          description: "Disk usage is above 90% on {{ $labels.instance }}"
+
+  - name: consul_vault_alerts
+    rules:
+      # Consul Leader Election
+      - alert: ConsulNoLeader
+        expr: consul_raft_leader == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: consul
+        annotations:
+          summary: "Consul has no leader"
+          description: "Consul cluster has no leader for more than 30 seconds"
+
+      # Vault Sealed
+      - alert: VaultSealed
+        expr: vault_core_unsealed == 0
+        for: 0s
+        labels:
+          severity: critical
+          service: vault
+        annotations:
+          summary: "Vault is sealed"
+          description: "Vault is currently sealed and cannot serve requests"
+
+  - name: tracing_alerts
+    rules:
+      # Jaeger Not Receiving Traces
+      - alert: JaegerNoTraces
+        expr: rate(jaeger_spans_received_total[5m]) == 0
+        for: 2m
+        labels:
+          severity: warning
+          service: jaeger
+        annotations:
+          summary: "Jaeger not receiving traces"
+          description: "Jaeger has not received any traces for 2 minutes"
+
+      # High Trace Error Rate
+      - alert: HighTraceErrorRate
+        expr: rate(jaeger_spans_received_total{result="err"}[5m]) / rate(jaeger_spans_received_total[5m]) > 0.1
+        for: 1m
+        labels:
+          severity: warning
+          service: jaeger
+        annotations:
+          summary: "High trace error rate"
+          description: "More than 10% of traces are reporting errors"

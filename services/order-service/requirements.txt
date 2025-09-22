@@ -1,0 +1,31 @@
+# Order Service Dependencies with OpenTelemetry
+Flask==2.3.3
+redis==5.0.1
+requests==2.31.0
+gunicorn==21.2.0
+
+# OpenTelemetry Core
+opentelemetry-api==1.20.0
+opentelemetry-sdk==1.20.0
+
+# OpenTelemetry Instrumentations
+opentelemetry-instrumentation==0.41b0
+opentelemetry-instrumentation-flask==0.41b0
+opentelemetry-instrumentation-redis==0.41b0
+opentelemetry-instrumentation-requests==0.41b0
+
+# OpenTelemetry Exporters
+opentelemetry-exporter-jaeger==1.20.0
+opentelemetry-exporter-jaeger-thrift==1.20.0
+opentelemetry-exporter-prometheus==1.12.0rc1
+
+# OpenTelemetry Propagators
+opentelemetry-propagator-b3==1.20.0
+
+# Prometheus client for metrics
+prometheus-client==0.18.0
+
+# Additional utilities
+pydantic==2.4.2
+python-json-logger==2.0.7
+structlog==23.1.0

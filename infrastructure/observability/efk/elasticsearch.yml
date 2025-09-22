@@ -1,0 +1,38 @@
+# Elasticsearch configuration for centralized logging
+cluster.name: "distributed-tracing-cluster"
+network.host: 0.0.0.0
+discovery.type: single-node
+
+# Memory settings
+bootstrap.memory_lock: true
+xpack.security.enabled: false
+xpack.monitoring.enabled: true
+
+# Index settings
+action.auto_create_index: true
+action.destructive_requires_name: false
+
+# Thread pool settings
+thread_pool.write.queue_size: 1000
+thread_pool.search.queue_size: 1000
+
+# Index lifecycle management
+xpack.ilm.enabled: true
+
+# Logging
+logger.level: INFO
+logger.org.elasticsearch.transport: WARN
+logger.org.elasticsearch.cluster.service: DEBUG
+
+# Paths
+path.data: /usr/share/elasticsearch/data
+path.logs: /usr/share/elasticsearch/logs
+
+# Network settings
+http.port: 9200
+transport.tcp.port: 9300
+
+# CORS (for development)
+http.cors.enabled: true
+http.cors.allow-origin: "*"
+http.cors.allow-headers: "Authorization,Content-Type"

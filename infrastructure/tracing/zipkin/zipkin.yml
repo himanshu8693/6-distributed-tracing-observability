@@ -1,0 +1,95 @@
+# Zipkin Configuration for Distributed Tracing
+# Alternative to Jaeger for trace collection and visualization
+
+# Server configuration
+server:
+  port: 9411
+  
+# Storage configuration - using Elasticsearch backend
+storage:
+  type: elasticsearch
+  elasticsearch:
+    hosts: "http://elasticsearch:9200"
+    index: "zipkin"
+    index-replicas: 0
+    index-shards: 5
+    username: ""
+    password: ""
+    date-separator: "-"
+    max-requests: 64
+    timeout: 10000
+    
+    # Index settings
+    ensure-templates: true
+    template-priority: 0
+
+# UI Configuration
+ui:
+  environment: "development"
+  defaultLookback: 900000  # 15 minutes in milliseconds
+  queryLimit: 10
+  basepath: ""
+  
+  # Search configuration
+  search-enabled: true
+  dependency-enabled: true
+  
+  # Support contact
+  supportUrl: "https://github.com/company/support"
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    zipkin2: INFO
+    org.springframework.web: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# Collector configuration
+collector:
+  # Sample rate (1.0 = 100% of traces)
+  sample-rate: 1.0
+  
+  # HTTP collector
+  http:
+    enabled: true
+    
+  # Kafka collector (if using Kafka as intermediate storage)
+  kafka:
+    enabled: false
+    bootstrap-servers: "kafka:9092"
+    topic: "zipkin"
+    group-id: "zipkin"
+    streams: 1
+
+# Metrics configuration
+metrics:
+  actuator:
+    enabled: true
+  prometheus:
+    enabled: true
+    endpoint: "/actuator/prometheus"
+
+# Health check configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,prometheus"
+  endpoint:
+    health:
+      show-details: always
+
+# Security configuration (disabled for development)
+security:
+  enabled: false
+
+# CORS configuration
+web:
+  cors:
+    allowed-origins: "*"
+    allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+    allowed-headers: "*"
+    allow-credentials: false
